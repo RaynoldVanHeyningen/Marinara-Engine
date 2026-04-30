@@ -1,9 +1,11 @@
 // Prompt Editor extension for Marinara Engine.
-// Adds a floating button that opens an editor for any registered prompt-override key.
-// Talks to the server via marinara.apiFetch("/prompt-overrides...").
+// Adds an "Open Prompt Editor" card to Settings -> Extensions that
+// opens a modal editor for any registered prompt-override key.
 
 (() => {
-  const FAB_LABEL = "Prompts";
+  const ENTRY_BUTTON_DATASET_FLAG = "mpeWired";
+  const ENTRY_CARD_ID = "mpe-entry-card";
+
   let overlayEl = null;
   let selectedKey = null;
   let cachedList = [];
@@ -40,24 +42,58 @@
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   }
 
-  // ── Floating action button ─────────────────────────────────────────────
+  // ── Settings entry-card injection ─────────────────────────────────────
+  //
+  // The Settings -> Extensions tab renders a "Import Extension" button.
+  // We treat it as the anchor: when present in the DOM, inject our card
+  // immediately before it. A MutationObserver re-checks on every DOM
+  // mutation so the card reappears each time the tab is re-mounted.
 
-  function mountFab() {
-    const fab = el(
-      "button",
-      {
-        class: "mpe-fab",
-        title: "Open Prompt Editor",
-        onclick: openOverlay,
-      },
-      el("span", { html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>' }),
-      FAB_LABEL,
-    );
-    document.body.appendChild(fab);
-    marinara.onCleanup(() => fab.remove());
+  function findImportButton() {
+    const buttons = document.querySelectorAll("button");
+    for (const btn of buttons) {
+      const text = btn.textContent || "";
+      if (text.includes("Import Extension") && !btn.dataset[ENTRY_BUTTON_DATASET_FLAG]) {
+        return btn;
+      }
+    }
+    return null;
   }
 
-  // ── Overlay ────────────────────────────────────────────────────────────
+  function buildEntryCard() {
+    const openBtn = el(
+      "button",
+      { class: "mpe-entry-btn", onclick: openOverlay },
+      el("span", { html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" style="vertical-align:-2px;margin-right:6px"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>' }),
+      "Open Prompt Editor",
+    );
+    return el(
+      "div",
+      { class: "mpe-entry-card", id: ENTRY_CARD_ID },
+      el("div", { class: "mpe-entry-row" },
+        el("div", { class: "mpe-entry-text" },
+          el("p", { class: "mpe-entry-title" }, "Prompt Editor"),
+          el("p", { class: "mpe-entry-desc" }, "Edit any prompt-override key registered on the server. Default vs override side-by-side, live preview, reset-to-default."),
+        ),
+        openBtn,
+      ),
+    );
+  }
+
+  function tryInjectEntryCard() {
+    // Re-inject if the existing card got unmounted (tab switch).
+    const existing = document.getElementById(ENTRY_CARD_ID);
+    if (existing && existing.isConnected) return;
+
+    const importBtn = findImportButton();
+    if (!importBtn) return;
+
+    importBtn.dataset[ENTRY_BUTTON_DATASET_FLAG] = "1";
+    const card = buildEntryCard();
+    importBtn.parentElement?.insertBefore(card, importBtn);
+  }
+
+  // ── Overlay / modal ───────────────────────────────────────────────────
 
   async function openOverlay() {
     if (overlayEl) return;
@@ -258,9 +294,22 @@
 
   // ── Boot ───────────────────────────────────────────────────────────────
 
+  function boot() {
+    // Initial attempt (in case the Extensions tab is already mounted).
+    tryInjectEntryCard();
+    // Watch for future mounts. body.subtree is fine — handler is cheap.
+    marinara.observe(document.body, () => tryInjectEntryCard(), { childList: true, subtree: true });
+    // If the extension is disabled, the auto-cleanup tears down the
+    // observer; also remove our injected card and any open overlay.
+    marinara.onCleanup(() => {
+      document.getElementById(ENTRY_CARD_ID)?.remove();
+      closeOverlay();
+    });
+  }
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountFab, { once: true });
+    document.addEventListener("DOMContentLoaded", boot, { once: true });
   } else {
-    mountFab();
+    boot();
   }
 })();

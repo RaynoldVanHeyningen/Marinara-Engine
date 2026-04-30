@@ -10,7 +10,7 @@ Adds a floating **Prompts** button that opens an editor for any prompt registere
    node extensions/prompt-editor/build.mjs
    ```
 3. In the WebUI: **Right Panel → Settings → Extensions → Import Extension** and select `prompt-editor.json`.
-4. The **Prompts** button appears in the bottom-right corner of the screen. Click it.
+4. Stay on the **Extensions** tab — an **Open Prompt Editor** card appears at the top of that tab. Click it to open the editor.
 
 ## Layout
 

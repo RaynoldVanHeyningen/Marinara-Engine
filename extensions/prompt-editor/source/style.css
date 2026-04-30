@@ -1,32 +1,44 @@
-/* Prompt Editor extension — overlay UI */
-.mpe-fab {
-  position: fixed;
-  bottom: 1.25rem;
-  right: 1.25rem;
-  z-index: 9000;
+/* Prompt Editor extension — Settings entry card + overlay UI */
+.mpe-entry-card {
+  display: block;
+  background: var(--secondary, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  border-radius: 10px;
+  padding: 0.75rem 0.875rem;
+}
+.mpe-entry-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.mpe-entry-text { flex: 1; min-width: 0; }
+.mpe-entry-title {
+  margin: 0 0 0.2rem 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--foreground, #f5f5f5);
+}
+.mpe-entry-desc {
+  margin: 0;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  color: var(--muted-foreground, #999);
+}
+.mpe-entry-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.875rem;
-  border-radius: 999px;
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.2));
-  background: var(--card, rgba(20, 20, 28, 0.85));
-  color: var(--foreground, #f5f5f5);
   font-size: 0.75rem;
   font-weight: 500;
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--primary, #6366f1);
+  background: var(--primary, #6366f1);
+  color: #fff;
   cursor: pointer;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(8px);
-  transition: transform 0.15s ease, background 0.15s ease;
+  white-space: nowrap;
 }
-.mpe-fab:hover {
-  background: var(--accent, rgba(60, 60, 80, 0.9));
-  transform: translateY(-1px);
-}
-.mpe-fab svg {
-  width: 14px;
-  height: 14px;
-}
+.mpe-entry-btn:hover { filter: brightness(1.08); }
 
 .mpe-overlay {
   position: fixed;
