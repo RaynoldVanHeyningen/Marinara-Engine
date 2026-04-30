@@ -7,6 +7,8 @@
 // domain, different surface.
 // ──────────────────────────────────────────────
 
+import type { PromptOverrideKeyDef } from "./types.js";
+
 const VARIABLE_PATTERN = /\$\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g;
 
 export interface TemplateValidationResult {
@@ -48,4 +50,15 @@ export function renderTemplate(
     const value = vars[name];
     return value === undefined || value === null ? "" : String(value);
   });
+}
+
+/**
+ * Return the canonical default in editable-template form, preserving
+ * ${name} markers instead of filling them with example values.
+ */
+export function buildDefaultTemplate<TCtx extends Record<string, string | number | undefined>>(
+  def: PromptOverrideKeyDef<TCtx>,
+): string {
+  const markerContext = Object.fromEntries(def.variables.map((variable) => [variable.name, `\${${variable.name}}`]));
+  return def.defaultBuilder(markerContext as TCtx);
 }

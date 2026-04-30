@@ -30,7 +30,7 @@ All server traffic goes through `/api/prompt-overrides`:
 
 - `GET /` — list every registered key with override status.
 - `GET /:key` — current override for a key.
-- `GET /:key/default` — canonical default rendered with the example context.
+- `GET /:key/default` — canonical default template with `${variable}` markers preserved.
 - `PUT /:key` — save `{ template, enabled }`. Server validates that `${variable}` references match the key's declared variables.
 - `DELETE /:key` — remove override (revert to default).
 - `POST /:key/preview` — render `{ template }` against the key's example context.

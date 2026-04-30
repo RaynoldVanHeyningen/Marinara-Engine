@@ -212,7 +212,7 @@
     // Default (read-only)
     const defaultArea = el("textarea", { class: "mpe-textarea", readonly: true, rows: 8 });
     defaultArea.value = def.template;
-    body.appendChild(el("div", null, el("p", { class: "mpe-section-label" }, "Default (rendered with example values)"), defaultArea));
+    body.appendChild(el("div", null, el("p", { class: "mpe-section-label" }, "Default template (with variable markers)"), defaultArea));
 
     // Override editor
     const overrideArea = el("textarea", { class: "mpe-textarea", rows: 10, "data-override": "true" });

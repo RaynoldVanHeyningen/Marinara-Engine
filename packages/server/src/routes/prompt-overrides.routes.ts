@@ -11,6 +11,7 @@ import { z } from "zod";
 import { createPromptOverridesStorage } from "../services/storage/prompt-overrides.storage.js";
 import {
   PROMPT_OVERRIDE_REGISTRY,
+  buildDefaultTemplate,
   getPromptOverrideDef,
   renderTemplate,
   validateTemplate,
@@ -59,13 +60,13 @@ export async function promptOverridesRoutes(app: FastifyInstance) {
     };
   });
 
-  /** Render the canonical default with the registered example context. */
+  /** Return the canonical default template with variable markers preserved for editing. */
   app.get<{ Params: { key: string } }>("/:key/default", async (req, reply) => {
     const def = getPromptOverrideDef(req.params.key);
     if (!def) return reply.status(404).send({ error: "Unknown prompt key" });
     return {
       key: def.key,
-      template: def.defaultBuilder(def.exampleContext),
+      template: buildDefaultTemplate(def),
       exampleContext: def.exampleContext,
     };
   });
